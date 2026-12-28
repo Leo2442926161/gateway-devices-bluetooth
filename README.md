@@ -14,10 +14,12 @@ python3 -B tests/test_samples.py
 
 Run `python3 -B tools/watch.py example.temperature` to rebuild and replay synthetic cases after each edit. Stop with Ctrl+C. Omit the ID to exercise every sample. To compile a single sample once, configure a separate build with `-DDEVICE_SAMPLE=example.temperature`.
 
+The build exports `samples/Display.json`. Resolve the profile ID to field indices. Divide the confirmed integer by `reportDivisor` and append the unit. Show missing readings as unavailable. The current decoders expose state only. They have no request encoder, so refresh, setting and action controls stay disabled.
+
 ## Temperature example
 
 Include `BluetoothTemperature.h` and call `devices::bluetooth::Temperature(service, characteristic, value)`. The result is an optional integer in hundredths of a degree Celsius. An empty result means no reading.
 
 Use service 0x181A and characteristic 0x2A6E. Pass the two signed little-endian bytes of the characteristic value. The bytes 83 FF give -125. Reject the sentinel 00 80, invalid lengths and other UUIDs. The caller handles discovery, pairing and GATT reads.
 
-The `devices_bluetooth` interface target provides the headers. The standalone build also produces `samples_bluetooth` and the replay executable. See the [sample files](devices/example/temperature), [contribution guide](CONTRIBUTING.md), [AI instructions](AGENTS.md) and [release checks](docs/github.md).
+The `devices_bluetooth` interface target provides the headers. The standalone build also produces `samples_bluetooth` and the replay executable. See the [single-file adapter](devices/example/temperature.cpp), [contribution guide](CONTRIBUTING.md), [AI instructions](AGENTS.md) and [release checks](docs/github.md).
