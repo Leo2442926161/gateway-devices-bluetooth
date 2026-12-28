@@ -1,21 +1,23 @@
-# 蓝牙设备适配
+# Bluetooth Low Energy
 
-首个示例接收 BLE Environmental Sensing 服务 0x181A 的 Temperature 特征 0x2A6E。包含 BluetoothTemperature.h，调用 `devices::bluetooth::Temperature(service, characteristic, value)`。值为两个小端有符号字节，示例 `83 FF` 返回 −125，单位 0.01°C。错误 UUID、长度或无效值返回空。
 
-调用方负责扫描、配对、身份校验、GATT 服务发现和读取。经典蓝牙、厂商广播以及其他特征需要独立适配。
+## Build and replay
 
-## 本地开发
+Use CMake 3.16 or later, a C++17 compiler and Python 3.11 or later. Run these commands at the repository root.
 
-准备 CMake 3.16+、Python 3.11+ 和 C++17 编译器。以下操作仅使用合成样本。
-
-```bash
+```sh
 cmake -S . -B build/all
 cmake --build build/all
 (cd build/all && ctest --output-on-failure)
 python3 -B tests/test_samples.py
-python3 -B tools/watch.py example.temperature
 ```
 
-最后一条命令在保存后自动重新编译选中的样例并回放测试，按 Ctrl+C 停止。省略 ID 可验证全部样例。一次性单例构建可在配置时加 -DDEVICE_SAMPLE=example.temperature。引入头文件接口目标 devices_bluetooth 时无需运行样例工具。
+Run `python3 -B tools/watch.py example.temperature` to rebuild and replay synthetic cases after each edit. Stop with Ctrl+C. Omit the ID to exercise every sample. To compile a single sample once, configure a separate build with `-DDEVICE_SAMPLE=example.temperature`.
 
-从 [温度样例](devices/example/temperature/README.md) 开始。另见[贡献指南](CONTRIBUTING.md)和[检查与发布](docs/github.md)。
+## Temperature example
+
+Include `BluetoothTemperature.h` and call `devices::bluetooth::Temperature(service, characteristic, value)`. The result is an optional integer in hundredths of a degree Celsius. An empty result means no reading.
+
+Use service 0x181A and characteristic 0x2A6E. Pass the two signed little-endian bytes of the characteristic value. The bytes 83 FF give -125. Reject the sentinel 00 80, invalid lengths and other UUIDs. The caller handles discovery, pairing and GATT reads.
+
+The `devices_bluetooth` interface target provides the headers. The standalone build also produces `samples_bluetooth` and the replay executable. See the [sample files](devices/example/temperature), [contribution guide](CONTRIBUTING.md), [AI instructions](AGENTS.md) and [release checks](docs/github.md).

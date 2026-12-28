@@ -1,3 +1,5 @@
-# 温度样例
+# Synthetic temperature fixture
 
-输入为 0x181A 服务的 0x2A6E 特征值。输出单位为 0.01 °C。样本均为合成数据。
+Include `BluetoothTemperature.h` and call `devices::bluetooth::Temperature(service, characteristic, value)`. The result is an optional integer in hundredths of a degree Celsius. An empty result means no reading.
+
+Use service 0x181A and characteristic 0x2A6E. Pass the two signed little-endian bytes of the characteristic value. The bytes 83 FF give -125. Reject the sentinel 00 80, invalid lengths and other UUIDs. The caller handles discovery, pairing and GATT reads.
